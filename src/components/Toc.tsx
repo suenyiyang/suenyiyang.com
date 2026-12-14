@@ -1,4 +1,5 @@
 import { FC, useEffect, useRef, useState } from "react";
+import { useLocale } from "~/i18n";
 
 interface TocEntry {
   id: string;
@@ -42,6 +43,7 @@ const measureOverflow = (link: HTMLAnchorElement) => {
 };
 
 export const Toc: FC<TocProps> = ({ variant }) => {
+  const { t } = useLocale();
   const [entries, setEntries] = useState<TocEntry[]>([]);
   const [activeId, setActiveId] = useState<string | null>(null);
   const [open, setOpen] = useState(false);
@@ -111,10 +113,10 @@ export const Toc: FC<TocProps> = ({ variant }) => {
 
   if (variant === "desktop") {
     return (
-      <aside className="post-toc-desktop" aria-label="Table of contents">
+      <aside className="post-toc-desktop" aria-label={t("toc.aria")}>
         <div className="toc-inner">
           <p className="mb-3 font-mono text-eyebrow font-bold uppercase tracking-[0.18em] text-text-primary dark:text-text-primary-dark">
-            Contents
+            {t("toc.title")}
           </p>
           {list}
         </div>
@@ -131,11 +133,11 @@ export const Toc: FC<TocProps> = ({ variant }) => {
     >
       <summary
         role="button"
-        className="flex items-center justify-between px-3 py-2 cursor-pointer list-none font-serif text-meta text-text-secondary dark:text-text-secondary-dark"
-        aria-label="Contents"
+        className="flex min-h-11 items-center justify-between px-3 py-2 cursor-pointer list-none font-serif text-meta text-text-secondary dark:text-text-secondary-dark"
+        aria-label={t("toc.aria")}
       >
         <span className="font-mono font-bold uppercase tracking-[0.18em] text-text-primary dark:text-text-primary-dark text-eyebrow">
-          Contents
+          {t("toc.title")}
         </span>
         <span
           aria-hidden

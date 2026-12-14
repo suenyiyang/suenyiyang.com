@@ -16,12 +16,12 @@ export class BasePage {
     this.page = page;
     // Site chrome <header> only — exclude the <header> inside <article> (post title block).
     this.header = page.locator("body > div > header");
-    this.logo = page.locator('body > div > header a[aria-label="Home"]');
+    this.logo = page.locator('body > div > header a[aria-label="首页"]');
     this.navContainer = page.locator("body > div > header nav");
-    this.darkModeToggle = page.getByRole("radiogroup", { name: "Theme" });
-    this.lightThemeOption = this.darkModeToggle.getByRole("radio", { name: "Light theme" });
-    this.systemThemeOption = this.darkModeToggle.getByRole("radio", { name: "System theme" });
-    this.darkThemeOption = this.darkModeToggle.getByRole("radio", { name: "Dark theme" });
+    this.darkModeToggle = page.getByRole("radiogroup", { name: "主题" });
+    this.lightThemeOption = this.darkModeToggle.getByRole("radio", { name: "浅色主题" });
+    this.systemThemeOption = this.darkModeToggle.getByRole("radio", { name: "跟随系统" });
+    this.darkThemeOption = this.darkModeToggle.getByRole("radio", { name: "深色主题" });
   }
 
   async goto(path: string = "/"): Promise<void> {
@@ -47,7 +47,7 @@ export class BasePage {
   }
 
   async openNavigation(): Promise<void> {
-    const toggle = this.page.getByRole("button", { name: "Navigation menu" });
+    const toggle = this.page.getByRole("button", { name: "导航菜单" });
     if (await toggle.isVisible() && await toggle.getAttribute("aria-expanded") === "false") {
       await toggle.click();
     }

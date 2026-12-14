@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
+import { useLocale } from "~/i18n";
 
 interface LightboxProps {
   containerRef: React.RefObject<HTMLElement | null>;
@@ -16,6 +17,7 @@ interface GalleryItem {
 }
 
 export const Lightbox = ({ containerRef, postTitle }: LightboxProps) => {
+  const { t } = useLocale();
   const [activeIndex, setActiveIndex] = useState<number | null>(null);
   const [mounted, setMounted] = useState(false);
   const galleryRef = useRef<GalleryItem[]>([]);
@@ -136,7 +138,7 @@ export const Lightbox = ({ containerRef, postTitle }: LightboxProps) => {
       className="lightbox-backdrop"
       role="dialog"
       aria-modal="true"
-      aria-label={item.alt || "Image preview"}
+      aria-label={item.alt || t("lightbox.preview")}
       onClick={(e) => {
         if (e.target === e.currentTarget) setActiveIndex(null);
       }}
@@ -145,7 +147,7 @@ export const Lightbox = ({ containerRef, postTitle }: LightboxProps) => {
         ref={closeRef}
         type="button"
         className="lightbox-close"
-        aria-label="Close image preview"
+        aria-label={t("lightbox.close")}
         onClick={() => setActiveIndex(null)}
       >
         ×
@@ -155,7 +157,7 @@ export const Lightbox = ({ containerRef, postTitle }: LightboxProps) => {
           <button
             type="button"
             className="lightbox-nav lightbox-prev"
-            aria-label="Previous image"
+            aria-label={t("lightbox.prev")}
             onClick={() => go(-1)}
           >
             ‹
@@ -163,7 +165,7 @@ export const Lightbox = ({ containerRef, postTitle }: LightboxProps) => {
           <button
             type="button"
             className="lightbox-nav lightbox-next"
-            aria-label="Next image"
+            aria-label={t("lightbox.next")}
             onClick={() => go(1)}
           >
             ›
@@ -196,7 +198,7 @@ export const Lightbox = ({ containerRef, postTitle }: LightboxProps) => {
         />
         <div className="lightbox-meta">
           {item.caption ? <div className="lightbox-caption">{item.caption}</div> : null}
-          <div className="lightbox-source">From “{postTitle}”</div>
+          <div className="lightbox-source">{t("lightbox.from", { title: postTitle })}</div>
         </div>
       </article>
     </div>,

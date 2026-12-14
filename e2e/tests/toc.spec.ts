@@ -20,10 +20,13 @@ test.describe("Table of contents", () => {
     await link.click();
     const active = page.locator('.post-toc-desktop [aria-current="location"]');
     await expect(active).toBeVisible();
-    for (const dark of [false, true]) {
+    for (const [dark, color] of [
+      [false, "rgb(32, 94, 166)"],
+      [true, "rgb(67, 133, 190)"],
+    ] as const) {
       await page.evaluate((enabled) => document.documentElement.classList.toggle("dark", enabled), dark);
-      await expect(active).toHaveCSS("color", "rgb(32, 94, 166)");
-      await expect(active).toHaveCSS("border-left-color", "rgb(32, 94, 166)");
+      await expect(active).toHaveCSS("color", color);
+      await expect(active).toHaveCSS("border-left-color", color);
     }
   });
 

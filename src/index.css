@@ -83,7 +83,7 @@
   --color-text-muted-dark: #878580;     /* base-500 */
   --color-text-body-dark: #CECDC3;      /* base-200 */
   --color-border-dark: #343331;         /* base-850 */
-  --color-accent-dark: #205EA6;         /* blue-600 */
+  --color-accent-dark: #4385BE;         /* blue-400 · readable on black */
 }
 
 :root {
@@ -163,7 +163,7 @@
   --reading-code-text: #CECDC3;         /* base-200 */
   --reading-quote-bar: #343331;         /* base-850 */
   --reading-rule: #343331;              /* base-850 */
-  --reading-accent: #205EA6;            /* blue-600 */
+  --reading-accent: #4385BE;            /* blue-400 · 4.86:1 on black */
   --reading-highlight: color-mix(in srgb, var(--reading-accent) 29%, transparent);
   --reading-highlight-overlap: color-mix(in srgb, var(--reading-accent) 12%, transparent);
   --reading-selection-bg: color-mix(in srgb, var(--reading-accent) 32%, var(--reading-paper));
@@ -239,8 +239,9 @@
     font-style: normal;
     letter-spacing: 0.01em;
     line-height: var(--lh-display);
-    /* Left aligned text, greedy line breaking: see .post-body p below. */
-    text-wrap: wrap;
+    /* Display headings balance so a single word or character doesn't sit
+       alone on the last line. Body copy keeps greedy wrapping below. */
+    text-wrap: balance;
   }
 
   /* Article summary / list excerpt: regular WenKai, one step quieter than
@@ -432,15 +433,21 @@
     min-width: 0 !important;
   }
 
-  /* --- Links: Obsidian's treatment — accent ink, underline on hover ---
-     (Anchor component owns the same treatment for MDX links) */
+  /* --- Links: accent ink with a quiet permanent underline ---
+     The thin accent-tinted line keeps links discoverable on touch and in
+     prose without shouting; hover deepens it and the offset lifts it off
+     the glyphs. */
   .post-body a {
     color: var(--reading-accent);
-    text-decoration-line: none;
+    text-decoration-line: underline;
+    text-decoration-thickness: 1px;
+    text-decoration-color: color-mix(in srgb, var(--reading-accent) 38%, transparent);
+    text-underline-offset: 0.24em;
+    text-decoration-skip-ink: auto;
+    transition: color 160ms ease, text-decoration-color 160ms ease;
   }
   .post-body a:hover {
-    text-decoration-line: underline;
-    text-underline-offset: 0.28em;
+    text-decoration-color: currentColor;
   }
 
   /* --- Inline code --- */
@@ -477,6 +484,50 @@
     padding-inline: 0.95rem;
     background-color: var(--code-window-bg);
     border-bottom: 1px solid color-mix(in srgb, var(--reading-code-text) 10%, transparent);
+  }
+  .post-body .code-window__dots {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  .post-body .code-copy {
+    margin-left: auto;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 1.65rem;
+    padding-inline: 0.55rem;
+    border: 0;
+    border-radius: 999px;
+    background: transparent;
+    color: var(--reading-text-muted);
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    font-weight: 500;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    cursor: pointer;
+    opacity: 0.78;
+    transition: color 160ms ease, background-color 160ms ease, opacity 160ms ease;
+  }
+  .post-body .code-copy:hover {
+    opacity: 1;
+    color: var(--reading-text-primary);
+    background: color-mix(in srgb, var(--reading-code-text) 7%, transparent);
+  }
+  .post-body .code-copy:focus-visible {
+    opacity: 1;
+    outline: 2px solid var(--reading-accent);
+    outline-offset: 2px;
+  }
+  .post-body .code-copy[data-state="copied"] {
+    opacity: 1;
+    color: var(--reading-accent);
+  }
+  @media (hover: none) {
+    .post-body .code-copy {
+      opacity: 1;
+    }
   }
   .post-body .code-window__dot {
     width: 0.625rem;
@@ -616,14 +667,18 @@
     display: block;
     overflow: hidden;
     white-space: nowrap;
-    text-overflow: ellipsis;
+    /* A soft fade signals clipping without a harsh ellipsis; short labels
+       never reach the fade area and are left untouched. */
+    -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 1.25rem), transparent);
+    mask-image: linear-gradient(to right, #000 calc(100% - 1.25rem), transparent);
   }
   .toc-label-text {
     display: inline-block;
     min-width: 100%;
   }
   .toc-link[data-overflow="true"]:is(:hover, :focus-visible) .toc-label {
-    text-overflow: clip;
+    -webkit-mask-image: none;
+    mask-image: none;
   }
   .toc-link[data-overflow="true"]:is(:hover, :focus-visible) .toc-label-text {
     animation: toc-pan var(--toc-scroll-duration) linear infinite alternate;
@@ -1753,5 +1808,109 @@
   .site-navigation,
   .nav-toggle-icon > span {
     transition: none;
+  }
+}
+
+/* ============================================================
+   Callouts — paper-tinted boxes instead of stock Tailwind colors.
+   Each variant supplies a Flexoki hue; the surface is a few percent of
+   that hue mixed into the reading paper, with a matching hairline border.
+   ============================================================ */
+.callout {
+  --callout-hue: var(--color-text-secondary);
+  background: color-mix(in srgb, var(--callout-hue) 6%, var(--reading-paper));
+  border-color: color-mix(in srgb, var(--callout-hue) 22%, var(--reading-rule));
+}
+
+.dark .callout {
+  background: color-mix(in srgb, var(--callout-hue) 11%, var(--reading-paper));
+  border-color: color-mix(in srgb, var(--callout-hue) 28%, var(--reading-rule));
+}
+
+.callout--gray { --callout-hue: #6F6E69; }
+.callout--red { --callout-hue: #AF3029; }
+.callout--orange { --callout-hue: #BC5215; }
+.callout--yellow { --callout-hue: #AD8301; }
+.callout--green { --callout-hue: #66800B; }
+.callout--blue { --callout-hue: #205EA6; }
+.callout--purple { --callout-hue: #5E409D; }
+
+.dark .callout--gray { --callout-hue: #878580; }
+.dark .callout--red { --callout-hue: #D14D41; }
+.dark .callout--orange { --callout-hue: #DA702C; }
+.dark .callout--yellow { --callout-hue: #D0A215; }
+.dark .callout--green { --callout-hue: #879A39; }
+.dark .callout--blue { --callout-hue: #4385BE; }
+.dark .callout--purple { --callout-hue: #8B7EC8; }
+
+.callout--theme {
+  background: var(--reading-code-bg);
+  border-color: var(--reading-rule);
+}
+
+.dark .callout.callout--theme {
+  background: var(--reading-code-bg);
+  border-color: var(--reading-rule);
+}
+
+/* ============================================================
+   Friend links — a quiet two-column definition list.
+   Names live in a fixed left rail on wide screens and stack above their
+   descriptions on phones; no cards, no borders.
+   ============================================================ */
+.friend-links {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.friend-link {
+  display: grid;
+  grid-template-columns: minmax(9rem, 12rem) minmax(0, 1fr);
+  column-gap: 1.75rem;
+  align-items: baseline;
+  padding-block: 0.6rem;
+}
+
+.friend-link dt {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: 1.0625rem;
+  line-height: 1.7;
+}
+
+.friend-link__name {
+  color: var(--reading-accent);
+  text-decoration-line: underline;
+  text-decoration-thickness: 1px;
+  text-decoration-color: color-mix(in srgb, var(--reading-accent) 38%, transparent);
+  text-underline-offset: 0.24em;
+  text-decoration-skip-ink: auto;
+  transition: color 160ms ease, text-decoration-color 160ms ease;
+}
+
+.friend-link__name:hover {
+  text-decoration-color: currentColor;
+}
+
+.friend-link dd {
+  margin: 0;
+  min-width: 0;
+  color: var(--color-text-secondary);
+  font-family: var(--font-serif);
+  font-size: 0.9375rem;
+  line-height: 1.7;
+  text-wrap: wrap;
+}
+
+.dark .friend-link dd {
+  color: var(--color-text-secondary-dark);
+}
+
+@media (max-width: 40rem) {
+  .friend-link {
+    grid-template-columns: 1fr;
+    row-gap: 0.15rem;
+    padding-block: 0.7rem;
   }
 }

@@ -1,10 +1,12 @@
 import { FC, useEffect, useState } from "react";
+import { useLocale } from "~/i18n";
 
 const SCROLL_THRESHOLD = 200;
 const PROGRESS_RADIUS = 18;
 const PROGRESS_CIRCUMFERENCE = 2 * Math.PI * PROGRESS_RADIUS;
 
 export const BackToTop: FC = () => {
+  const { t } = useLocale();
   const [visible, setVisible] = useState(false);
   const [progress, setProgress] = useState(0);
 
@@ -42,7 +44,7 @@ export const BackToTop: FC = () => {
     <button
       type="button"
       onClick={onClick}
-      aria-label="Back to top"
+      aria-label={t("backToTop")}
       aria-hidden={!visible}
       tabIndex={visible ? 0 : -1}
       className={`fixed bottom-4 right-4 md:bottom-6 md:right-6 z-20 flex h-10 w-10 cursor-pointer items-center justify-center rounded-full bg-(--reading-code-bg) text-text-secondary shadow-[0_4px_16px_rgba(16,15,15,0.08)] transition-[opacity,transform,color,box-shadow] duration-200 hover:-translate-y-0.5 hover:text-text-primary hover:shadow-[0_6px_20px_rgba(16,15,15,0.12)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent active:translate-y-0 motion-reduce:transition-none dark:text-text-secondary-dark dark:shadow-[0_4px_16px_rgba(0,0,0,0.24)] dark:hover:text-text-primary-dark ${

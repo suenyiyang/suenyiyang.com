@@ -35,6 +35,6 @@ test.describe("Not found", () => {
   test("header still works from the dead end", async ({ page }) => {
     await page.goto("/404");
 
-    await expect(page.getByRole("navigation", { name: "Main navigation" })).toBeVisible();
+    await expect(page.getByRole("navigation", { name: "主导航" })).toBeVisible();
   });
 });

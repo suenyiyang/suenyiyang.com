@@ -14,7 +14,8 @@ test.describe("Code block windows", () => {
 
     const window = page.locator(".post-body .code-window");
     await expect(window).toHaveCount(1);
-    await expect(window.locator(".code-window__chrome")).toHaveAttribute("aria-hidden", "true");
+    await expect(window.locator(".code-window__dots")).toHaveAttribute("aria-hidden", "true");
+    await expect(window.locator(".code-copy")).toHaveCount(1);
     await expect(window.locator(".code-window__dot")).toHaveCount(3);
     const pre = window.locator("pre.shiki");
     await expect(pre).toBeVisible();

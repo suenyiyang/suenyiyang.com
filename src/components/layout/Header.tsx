@@ -3,6 +3,14 @@ import { NavLink, Link, useLocation } from "react-router";
 import { useEffect, useRef, useState } from "react";
 import { Logo } from "../Logo";
 import { ThemeSwitch } from "../ThemeSwitch";
+import { LanguageSwitch } from "../LanguageSwitch";
+import { useLocale, type MessageKey } from "~/i18n";
+
+const NAV_LABEL_KEYS: Record<string, MessageKey> = {
+  "/posts": "nav.posts",
+  "/about": "nav.about",
+  "/links": "nav.links",
+};
 
 const linkClass = (isActive: boolean) =>
   `relative font-serif text-nav transition-colors ${
@@ -16,6 +24,7 @@ export default function Header() {
   const header = useRef<HTMLElement>(null);
   const toggle = useRef<HTMLButtonElement>(null);
   const location = useLocation();
+  const { t } = useLocale();
 
   useEffect(() => {
     setOpen(false);
@@ -49,15 +58,15 @@ export default function Header() {
         className="pointer-events-none absolute inset-0 backdrop-blur-md bg-bg-light/85 dark:bg-bg-dark/85"
       />
       <div className="relative z-10 flex items-center justify-between gap-3 max-w-(--col-measure) mx-auto h-[var(--site-header-height)]">
-        <Link to="/" aria-label="Home" className="flex items-center shrink-0">
+        <Link to="/" aria-label={t("nav.home")} className="flex items-center shrink-0">
           <Logo />
         </Link>
-        <div className="flex items-center gap-3 sm:gap-4 md:gap-6">
+        <div className="flex items-center gap-2 sm:gap-4 md:gap-6">
           <button
             ref={toggle}
             type="button"
             className={`nav-toggle${open ? " is-open" : ""}`}
-            aria-label="Navigation menu"
+            aria-label={t("nav.menu")}
             aria-expanded={open}
             aria-controls="site-navigation"
             onClick={() => setOpen((value) => !value)}
@@ -69,7 +78,7 @@ export default function Header() {
           </button>
           <nav
             id="site-navigation"
-            aria-label="Main navigation"
+            aria-label={t("nav.main")}
             className={`site-navigation${open ? " is-open" : ""}`}
             onBlur={(event) => {
               if (
@@ -80,8 +89,10 @@ export default function Header() {
                 setOpen(false);
             }}
           >
-            {siteConfig.navItems.map((item) =>
-              item.target === "_blank" ? (
+            {siteConfig.navItems.map((item) => {
+              const labelKey = NAV_LABEL_KEYS[item.href];
+              const label = labelKey ? t(labelKey) : item.label;
+              return item.target === "_blank" ? (
                 <a
                   key={item.href}
                   href={item.href}
@@ -90,7 +101,7 @@ export default function Header() {
                   className={linkClass(false)}
                   onClick={() => setOpen(false)}
                 >
-                  {item.label}
+                  {label}
                 </a>
               ) : (
                 <NavLink
@@ -101,11 +112,12 @@ export default function Header() {
                   end={item.href === "/"}
                   onClick={() => setOpen(false)}
                 >
-                  {item.label}
+                  {label}
                 </NavLink>
-              )
-            )}
+              );
+            })}
           </nav>
+          <LanguageSwitch />
           <ThemeSwitch />
         </div>
       </div>

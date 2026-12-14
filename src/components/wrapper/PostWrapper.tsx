@@ -7,6 +7,8 @@ import { WalineComment } from "../WalineComment";
 import { Tag } from "../Tag";
 import { Toc } from "../Toc";
 import { Lightbox } from "../Lightbox";
+import { useCodeCopy } from "~/logic/useCodeCopy";
+import { useLocale } from "~/i18n";
 
 export const PostWrapper: FC<PropsWithChildren> = (props) => {
   const { children } = props;
@@ -14,6 +16,13 @@ export const PostWrapper: FC<PropsWithChildren> = (props) => {
 
   const location = useLocation();
   const matchedPage = useMatchedPageLogic(location);
+  const { t } = useLocale();
+  useCodeCopy(postBodyRef, {
+    copy: t("code.copy"),
+    copied: t("code.copied"),
+    copyAria: t("code.copyAria"),
+    copiedAria: t("code.copiedAria"),
+  });
 
   // Check page type
   const isPost = matchedPage?.date;

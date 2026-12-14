@@ -30,9 +30,12 @@ export function remarkMdxRelativeImages() {
   return (tree: any) => {
     const importsByUrl = new Map<string, ImportRecord>();
     let counter = 0;
+    let firstImage = true;
 
     visit(tree, "image", (node: any, index: number | null, parent: any) => {
       if (parent == null || index == null) return;
+      const isPriority = firstImage;
+      firstImage = false;
       if (!isRelative(node.url)) return;
 
       let record = importsByUrl.get(node.url);
@@ -71,6 +74,10 @@ export function remarkMdxRelativeImages() {
 
       if (width) {
         attributes.push({ type: "mdxJsxAttribute", name: "data-width", value: width });
+      }
+
+      if (isPriority) {
+        attributes.push({ type: "mdxJsxAttribute", name: "data-priority", value: "true" });
       }
 
       if (node.title) {
