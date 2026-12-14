@@ -19,7 +19,7 @@ import { Page } from "@playwright/test";
 export async function stabilizeForScreenshot(page: Page): Promise<void> {
   await page.addStyleTag({
     content: `
-      [role="radiogroup"][aria-label="Theme"] { visibility: hidden !important; }
+      [role="radiogroup"] { visibility: hidden !important; }
       #comments { display: none !important; }
     `,
   });

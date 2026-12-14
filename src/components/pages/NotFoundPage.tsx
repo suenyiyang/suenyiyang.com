@@ -1,6 +1,7 @@
 import { Link } from "react-router";
 import { YearSealDefs } from "~/components/YearSeal";
 import { siteConfig } from "~/config";
+import { useLocale } from "~/i18n";
 
 /** 肆零肆, stacked the way a tall Chinese seal reads — one column, top down. */
 const STAMP_CHARACTERS = ["肆", "零", "肆"] as const;
@@ -66,13 +67,14 @@ const StampDefs = () => (
  * the link label carry the meaning for screen readers.
  */
 export const NotFoundPage = () => {
+  const { t } = useLocale();
   return (
     <div className="not-found">
       <YearSealDefs />
       <StampDefs />
 
-      <h1 className="sr-only">页面不存在</h1>
-      <Link to="/" className="not-found-seal" aria-label="回到首页">
+      <h1 className="sr-only">{t("notFound.heading")}</h1>
+      <Link to="/" className="not-found-seal" aria-label={t("notFound.home")}>
         <span className="not-found-seal-frame" aria-hidden="true">
           <span className="not-found-seal-frame-outer" />
           <span className="not-found-seal-frame-inner" />

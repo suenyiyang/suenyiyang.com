@@ -19,6 +19,25 @@ const dot = () => ({
   children: [],
 });
 
+const copyButton = () => ({
+  type: "element",
+  tagName: "button",
+  properties: {
+    type: "button",
+    className: ["code-copy"],
+    "data-code-copy": "",
+    "aria-label": "复制代码",
+  },
+  children: [
+    {
+      type: "element",
+      tagName: "span",
+      properties: { className: ["code-copy__label"] },
+      children: [{ type: "text", value: "复制" }],
+    },
+  ],
+});
+
 /**
  * Wraps each Shiki `<pre class="shiki">` in a window-chrome container so
  * code blocks render with a macOS-style title bar (red/yellow/green
@@ -51,9 +70,19 @@ export function rehypeCodeWindow() {
             tagName: "div",
             properties: {
               className: ["code-window__chrome"],
-              ariaHidden: "true",
             },
-            children: [dot(), dot(), dot()],
+            children: [
+              {
+                type: "element",
+                tagName: "span",
+                properties: {
+                  className: ["code-window__dots"],
+                  ariaHidden: "true",
+                },
+                children: [dot(), dot(), dot()],
+              },
+              copyButton(),
+            ],
           },
           node,
         ],

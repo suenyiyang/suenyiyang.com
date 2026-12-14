@@ -1,6 +1,7 @@
 import { Page } from "content-collections/generated";
 import { FC } from "react";
 import { siteConfig } from "~/config";
+import { useLocale } from "~/i18n";
 import { absolutePageUrl } from "~/utils/trailingSlash";
 
 /** Site origin without a trailing slash, for building absolute URLs. */
@@ -23,17 +24,29 @@ const isoDate = (date?: string) => {
   return Number.isNaN(parsed.getTime()) ? null : parsed.toISOString();
 };
 
+const STATIC_PAGE_TITLE_KEYS = {
+  "/posts": "posts.title",
+  "/about": "about.title",
+  "/links": "links.title",
+} as const;
+
 export const PageMetadata: FC<{
   metadata: Page | null;
 }> = (props) => {
   const { metadata } = props;
+  const { t } = useLocale();
 
   const mergedMetadata = {
     ...siteConfig.metadata,
     ...metadata,
   };
 
-  const title = [metadata?.title, siteConfig.metadata.title]
+  const pagePath = metadata?._meta.path ?? "/";
+  const staticTitleKey =
+    STATIC_PAGE_TITLE_KEYS[pagePath as keyof typeof STATIC_PAGE_TITLE_KEYS];
+  const pageTitle = staticTitleKey ? t(staticTitleKey) : metadata?.title;
+
+  const title = [pageTitle, siteConfig.metadata.title]
     .filter(Boolean)
     .join(" - ");
 

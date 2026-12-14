@@ -16,12 +16,12 @@ export class BasePage {
     this.page = page;
     // Site chrome <header> only — exclude the <header> inside <article> (post title block).
     this.header = page.locator("body > div > header");
-    this.logo = page.locator('body > div > header a[aria-label="Home"]');
+    this.logo = page.locator('body > div > header a[aria-label="首页"]');
     this.navContainer = page.locator("body > div > header nav");
-    this.darkModeToggle = page.getByRole("radiogroup", { name: "Theme" });
-    this.lightThemeOption = this.darkModeToggle.getByRole("radio", { name: "Light theme" });
-    this.systemThemeOption = this.darkModeToggle.getByRole("radio", { name: "System theme" });
-    this.darkThemeOption = this.darkModeToggle.getByRole("radio", { name: "Dark theme" });
+    this.darkModeToggle = page.locator("[data-theme-switch]");
+    this.lightThemeOption = this.darkModeToggle.getByRole("radio", { name: "浅色主题", includeHidden: true });
+    this.systemThemeOption = this.darkModeToggle.getByRole("radio", { name: "跟随系统", includeHidden: true });
+    this.darkThemeOption = this.darkModeToggle.getByRole("radio", { name: "深色主题", includeHidden: true });
   }
 
   async goto(path: string = "/"): Promise<void> {
@@ -32,6 +32,17 @@ export class BasePage {
     return this.page.evaluate(() =>
       document.documentElement.classList.contains("dark")
     );
+  }
+
+  /** Select light / system / dark from the three-state segmented control. */
+  async selectTheme(mode: "light" | "system" | "dark"): Promise<void> {
+    const option =
+      mode === "light"
+        ? this.lightThemeOption
+        : mode === "dark"
+          ? this.darkThemeOption
+          : this.systemThemeOption;
+    await option.click();
   }
 
   /** Switch to whichever explicit theme is the opposite of the current one. */
@@ -47,7 +58,7 @@ export class BasePage {
   }
 
   async openNavigation(): Promise<void> {
-    const toggle = this.page.getByRole("button", { name: "Navigation menu" });
+    const toggle = this.page.getByRole("button", { name: "导航菜单" });
     if (await toggle.isVisible() && await toggle.getAttribute("aria-expanded") === "false") {
       await toggle.click();
     }

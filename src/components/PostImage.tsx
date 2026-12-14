@@ -6,6 +6,8 @@ interface PostImageProps {
   "data-lqip"?: string;
   /** Cap the rendered width (px). Comes from Obsidian's `![alt|320](x.png)` syntax. */
   "data-width"?: string | number;
+  /** The first content image loads eagerly so it doesn't fade in late. */
+  "data-priority"?: string | boolean;
   alt?: string;
 }
 
@@ -21,9 +23,11 @@ export const PostImage = ({
   src,
   "data-lqip": lqip,
   "data-width": widthAttr,
+  "data-priority": priorityAttr,
   alt,
 }: PostImageProps) => {
   const [loaded, setLoaded] = useState(false);
+  const isPriority = priorityAttr === true || priorityAttr === "true";
   const imgRef = useRef<HTMLImageElement>(null);
 
   // On hydration, the <img> may already be cached and complete BEFORE the
@@ -49,7 +53,8 @@ export const PostImage = ({
             ref={imgRef}
             src={src}
             alt={alt ?? ""}
-            loading="lazy"
+            loading={isPriority ? "eager" : "lazy"}
+            fetchPriority={isPriority ? "high" : undefined}
             decoding="async"
             onLoad={() => setLoaded(true)}
           />
@@ -75,7 +80,8 @@ export const PostImage = ({
             width={src.img.w}
             height={src.img.h}
             alt={alt ?? ""}
-            loading="lazy"
+            loading={isPriority ? "eager" : "lazy"}
+            fetchPriority={isPriority ? "high" : undefined}
             decoding="async"
             onLoad={() => setLoaded(true)}
           />

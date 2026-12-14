@@ -80,7 +80,7 @@ test.describe("Dark Mode", () => {
     await homePage.goto();
     await expect(homePage.systemThemeOption).toHaveAttribute("aria-checked", "true");
 
-    await homePage.darkThemeOption.click();
+    await homePage.selectTheme("dark");
     await expect(homePage.darkThemeOption).toHaveAttribute("aria-checked", "true");
     await expect(homePage.systemThemeOption).toHaveAttribute("aria-checked", "false");
   });

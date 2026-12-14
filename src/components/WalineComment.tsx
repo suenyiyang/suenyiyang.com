@@ -5,6 +5,7 @@ import '@waline/client/style';
 import { Page } from 'content-collections/generated';
 import { useAtomValue } from 'jotai';
 import { isDarkAtom } from '~/stores/theme';
+import { useLocale } from '~/i18n';
 
 interface WalineCommentProps {
   matchedPage: Page | null;
@@ -16,6 +17,7 @@ export const WalineComment = (props: WalineCommentProps) => {
   const walineInstanceRef = useRef<WalineInstance | null>(null);
   const containerRef = useRef<HTMLDivElement | null>(null);
   const isDark = useAtomValue(isDarkAtom);
+  const { locale, t } = useLocale();
   const postPath = matchedPage?._meta.path;
   const shouldShowComment = matchedPage?.comment === true && Boolean(postPath);
 
@@ -58,17 +60,18 @@ export const WalineComment = (props: WalineCommentProps) => {
       el: containerRef.current,
       path: postPath,
       serverURL: __INJECTED_WALINE_SERVER_URL__ ?? '/',
+      lang: locale === 'en' ? 'en-US' : 'zh-CN',
       dark: isDark,
       noCopyright: true,
       requiredMeta: ['nick', 'mail'],
       // Short labels suit the uppercase mono meta row. Waline glues
       // "(Optional)" straight onto the label, so the trailing space on
-      // "Website " is deliberate.
+      // the website label is deliberate.
       locale: {
-        nick: 'Name',
-        mail: 'Email',
-        link: 'Website ',
-        placeholder: 'Leave a comment…',
+        nick: t('comments.nick'),
+        mail: t('comments.mail'),
+        link: `${t('comments.link')} `,
+        placeholder: t('comments.placeholder'),
       },
     };
 
@@ -82,7 +85,7 @@ export const WalineComment = (props: WalineCommentProps) => {
       walineInstanceRef.current?.destroy();
       walineInstanceRef.current = null;
     };
-  }, [inView, isDark, postPath]);
+  }, [inView, isDark, postPath, locale, t]);
 
   if (!shouldShowComment) {
     return null;

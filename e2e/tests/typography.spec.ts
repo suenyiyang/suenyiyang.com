@@ -90,7 +90,7 @@ test.describe("BackToTop", () => {
   }) => {
     await gotoHydrated(page, "/posts/understand-your-agents-better");
 
-    const button = page.getByRole("button", { name: /back to top/i });
+    const button = page.getByRole("button", { name: /返回顶部/ });
     await expect(button).toBeHidden();
 
     await page.evaluate(() => window.scrollTo({ top: 600, behavior: "instant" }));
@@ -142,7 +142,7 @@ test.describe("Toc — mobile pill", () => {
     const list = pill.locator("ul").first();
     await expect(list).toBeHidden();
 
-    await pill.getByRole("button", { name: /contents/i }).click();
+    await pill.getByRole("button", { name: /目录/ }).click();
     await expect(list).toBeVisible();
   });
 });

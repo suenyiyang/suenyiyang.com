@@ -10,6 +10,7 @@ import { NotFoundPage } from "~/components/pages";
 
 import { useEffect } from "react";
 import { siteConfig } from "~/config";
+import { LocaleProvider } from "~/i18n";
 import stylesheet from "~/index.css?url";
 
 export function ErrorBoundary({ error }: { error: { status: number } }) {
@@ -97,9 +98,26 @@ export function Layout({ children }: { children: React.ReactNode }) {
               `,
           }}
         />
+        {/* Apply the saved UI locale before hydration so <html lang> is correct early. */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `
+            (() => {
+              try {
+                const locale = localStorage.getItem("site-locale");
+                if (locale === "en" || locale === "zh") {
+                  document.documentElement.lang = locale === "en" ? "en" : "zh-CN";
+                }
+              } catch {}
+            })()
+              `,
+          }}
+        />
       </head>
       <body className="bg-bg-light dark:bg-bg-dark text-text-primary dark:text-text-primary-dark font-sans">
-        <LayoutShell>{children}</LayoutShell>
+        <LocaleProvider>
+          <LayoutShell>{children}</LayoutShell>
+        </LocaleProvider>
         <GoogleAnalytics gaId={__INJECTED_GA_ID__} />
         <ScrollRestoration />
         <Scripts />

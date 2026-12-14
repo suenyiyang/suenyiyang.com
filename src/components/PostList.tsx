@@ -5,6 +5,7 @@ import { activeTagAtom } from "~/stores/posts";
 import { PostCard } from "./PostCard";
 import { Tag } from "./Tag";
 import { YearSeal, YearSealDefs, isNumericYear } from "./YearSeal";
+import { useLocale } from "~/i18n";
 
 interface PostListProps {
   showFilter?: boolean;
@@ -39,6 +40,7 @@ const groupPostsByYear = (posts: Post[]): Record<string, Post[]> => {
 };
 
 export const PostList: FC<PostListProps> = ({ showFilter = false, limit }) => {
+  const { t } = useLocale();
   // Shared with the `page_filter_posts_by_tag` WebMCP tool. Only the filtered
   // list on /posts owns the filter; the homepage renders it unfiltered.
   const [storedTag, setStoredTag] = useAtom(activeTagAtom);
@@ -80,7 +82,7 @@ export const PostList: FC<PostListProps> = ({ showFilter = false, limit }) => {
   if (!allPosts || allPosts.length === 0) {
     return (
       <div className="text-center py-12">
-        <p className="text-text-secondary dark:text-text-secondary-dark">No posts found</p>
+        <p className="text-text-secondary dark:text-text-secondary-dark">{t("posts.empty")}</p>
       </div>
     );
   }
@@ -91,10 +93,10 @@ export const PostList: FC<PostListProps> = ({ showFilter = false, limit }) => {
       {showFilter && allTags.length > 0 ? (
         <div className="flex flex-wrap items-center gap-3 mb-10 py-3 border-t border-b border-[var(--reading-rule)]">
           <span className="font-mono text-eyebrow font-bold tracking-[0.05em] uppercase text-text-muted mr-2">
-            Filter
+            {t("posts.filter")}
           </span>
           <Tag
-            label="All"
+            label={t("posts.all")}
             variant="filter"
             isActive={activeTag === null}
             onClick={() => setStoredTag(null)}
@@ -117,7 +119,7 @@ export const PostList: FC<PostListProps> = ({ showFilter = false, limit }) => {
       <div className="flex flex-col gap-11 sm:gap-14">
         {years.map((year) => (
           <section key={year} className="year-group">
-            <h2 className="sr-only">{year} 年</h2>
+            <h2 className="sr-only">{t("postList.year", { year })}</h2>
             {isNumericYear(year) ? <YearSeal year={year} /> : null}
             <ol className="relative z-10 m-0 flex list-none flex-col p-0 sm:gap-1">
               {postsByYear[year].map((post) => (
