@@ -14,7 +14,7 @@ test.describe("Visual Regression", () => {
 
     test("matches screenshot in dark mode", async ({ homePage }) => {
       await homePage.goto();
-      await homePage.darkThemeOption.click();
+      await homePage.selectTheme("dark");
       await waitForThemeTransition(homePage.page);
       await waitForStablePage(homePage.page);
       await stabilizeForScreenshot(homePage.page);

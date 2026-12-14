@@ -24,7 +24,8 @@ export default function Header() {
   const header = useRef<HTMLElement>(null);
   const toggle = useRef<HTMLButtonElement>(null);
   const location = useLocation();
-  const { t } = useLocale();
+  const { locale, setLocale, t } = useLocale();
+  const nextLocale = locale === "zh" ? "en" : "zh";
 
   useEffect(() => {
     setOpen(false);
@@ -116,8 +117,25 @@ export default function Header() {
                 </NavLink>
               );
             })}
+            <button
+              type="button"
+              className="flex min-h-11 items-center rounded-md px-3 font-serif text-nav text-text-secondary transition-colors hover:bg-(--reading-code-bg) hover:text-text-primary dark:text-text-secondary-dark dark:hover:text-text-primary-dark sm:hidden"
+              aria-label={
+                nextLocale === "en"
+                  ? t("language.switchToEnglish")
+                  : t("language.switchToChinese")
+              }
+              onClick={() => {
+                setLocale(nextLocale);
+                setOpen(false);
+              }}
+            >
+              {nextLocale === "en" ? "English" : "中文"}
+            </button>
           </nav>
-          <LanguageSwitch />
+          <span className="hidden sm:inline-flex">
+            <LanguageSwitch />
+          </span>
           <ThemeSwitch />
         </div>
       </div>

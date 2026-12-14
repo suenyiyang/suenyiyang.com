@@ -18,10 +18,10 @@ export class BasePage {
     this.header = page.locator("body > div > header");
     this.logo = page.locator('body > div > header a[aria-label="首页"]');
     this.navContainer = page.locator("body > div > header nav");
-    this.darkModeToggle = page.getByRole("radiogroup", { name: "主题" });
-    this.lightThemeOption = this.darkModeToggle.getByRole("radio", { name: "浅色主题" });
-    this.systemThemeOption = this.darkModeToggle.getByRole("radio", { name: "跟随系统" });
-    this.darkThemeOption = this.darkModeToggle.getByRole("radio", { name: "深色主题" });
+    this.darkModeToggle = page.locator("[data-theme-switch]");
+    this.lightThemeOption = this.darkModeToggle.getByRole("radio", { name: "浅色主题", includeHidden: true });
+    this.systemThemeOption = this.darkModeToggle.getByRole("radio", { name: "跟随系统", includeHidden: true });
+    this.darkThemeOption = this.darkModeToggle.getByRole("radio", { name: "深色主题", includeHidden: true });
   }
 
   async goto(path: string = "/"): Promise<void> {
@@ -34,8 +34,51 @@ export class BasePage {
     );
   }
 
+  private async cycleTheme(): Promise<void> {
+    const cycle = this.page.locator("[data-theme-cycle]:visible");
+    const before = await cycle.getAttribute("aria-label");
+    await cycle.click();
+    for (let i = 0; i < 30; i++) {
+      await this.page.waitForTimeout(50);
+      if ((await cycle.getAttribute("aria-label")) !== before) break;
+    }
+  }
+
+  /** Select light / system / dark, using the compact cycle button on mobile. */
+  async selectTheme(mode: "light" | "system" | "dark"): Promise<void> {
+    const cycle = this.page.locator("[data-theme-cycle]:visible");
+    if ((await cycle.count()) > 0) {
+      const labels = {
+        light: "浅色主题",
+        system: "跟随系统",
+        dark: "深色主题",
+      } as const;
+      for (let i = 0; i < 4; i++) {
+        const current = (await cycle.getAttribute("aria-label")) ?? "";
+        if (current.includes(labels[mode])) return;
+        await this.cycleTheme();
+      }
+      return;
+    }
+    const option =
+      mode === "light"
+        ? this.lightThemeOption
+        : mode === "dark"
+          ? this.darkThemeOption
+          : this.systemThemeOption;
+    await option.click();
+  }
+
   /** Switch to whichever explicit theme is the opposite of the current one. */
   async toggleDarkMode(): Promise<void> {
+    if ((await this.page.locator("[data-theme-cycle]:visible").count()) > 0) {
+      const wantDark = !(await this.isDarkMode());
+      for (let i = 0; i < 3; i++) {
+        if ((await this.isDarkMode()) === wantDark) return;
+        await this.cycleTheme();
+      }
+      return;
+    }
     const option = (await this.isDarkMode())
       ? this.lightThemeOption
       : this.darkThemeOption;

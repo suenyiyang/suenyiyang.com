@@ -1673,8 +1673,8 @@
   position: relative;
   align-items: center;
   justify-content: center;
-  width: 1.875rem;
-  height: 1.875rem;
+  width: 2.25rem;
+  height: 2.25rem;
   padding: 0;
   border: 0;
   border-radius: 999px;
@@ -1684,11 +1684,11 @@
   transition: color 160ms ease, background-color 160ms ease;
 }
 
-/* Preserve a 44px touch target around the quieter 30px visual control. */
+/* Preserve a 44px touch target around the 36px visual control. */
 .nav-toggle::before {
   content: "";
   position: absolute;
-  inset: -0.4375rem;
+  inset: -0.25rem;
 }
 
 .nav-toggle:hover {
